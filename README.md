@@ -75,8 +75,8 @@ Le skill newsletter appelle le même point d’entrée que l’application, `POS
   "appointments": [
     {
       "key": "vaccin-rappel-2027",
-      "title": "Vérifier le carnet et prendre rendez-vous pour la 2e dose ROR",
-      "dueDate": "2027-01-03"
+      "title": "Prendre rendez-vous pour la 2e dose ROR (injection à partir du 03/01/2027, après vérification du carnet)",
+      "dueDate": "2026-12-02"
     }
   ]
 }
@@ -84,7 +84,7 @@ Le skill newsletter appelle le même point d’entrée que l’application, `POS
 
 - `key` est l’identifiant stable de la recommandation dans le skill (1 à 100 caractères parmi lettres, chiffres, `.`, `_`, `:`, `-`).
 - `title` décrit clairement la prochaine action.
-- `dueDate` est la première date à laquelle l’action peut être effectuée, au format `YYYY-MM-DD`, même plusieurs mois à l’avance.
+- `dueDate` est la date à laquelle la prise de rendez-vous doit être faite, au format `YYYY-MM-DD`. Si l’injection est possible plus tard, sa date minimale doit rester indiquée dans le titre ; ne confonds pas les deux dates.
 - Un lot contient de 1 à 50 rendez-vous. La réponse indique `created` et `existing`.
 - Chaque recommandation devient une quête partagée dans l’onglet **Quêtes**, avec l’échéance dans son titre et ses métadonnées. L’identifiant stocké dépend de `key` et `dueDate`. Rejouer le même lot est donc sans effet et ne crée pas de doublon. Pour déplacer une recommandation, le skill envoie la nouvelle échéance ; l’ancienne quête reste volontairement inchangée afin de ne pas écraser une action utilisateur.
 
@@ -94,7 +94,7 @@ Exemple d’appel :
 curl https://dashboard.example/api/dashboard \
   -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $CHARLIE_SKILL_SECRET" \
-  --data '{"a":"charlieRecommendations","appointments":[{"key":"ror-dose-2-2027","title":"Vérifier le carnet et prendre rendez-vous pour la 2e dose ROR","dueDate":"2027-01-03"}]}'
+  --data '{"a":"charlieRecommendations","appointments":[{"key":"charlie:vaccin:ror-dose-2","title":"Prendre rendez-vous pour la 2e dose ROR (injection à partir du 03/01/2027, après vérification du carnet)","dueDate":"2026-12-02"}]}'
 ```
 
 Le skill doit conserver ce secret côté serveur et ne jamais l’inclure dans un lien, un mail ou du code client. Après ajout ou modification de la variable dans Vercel, il faut redéployer pour qu’elle soit disponible à la fonction.
