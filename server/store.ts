@@ -179,7 +179,7 @@ type CharlieRecommendations = Extract<DashboardRequest, { a: 'charlieRecommendat
 
 export async function addCharlieRecommendations(db: Client, appointments: CharlieRecommendations['appointments']) {
   const statements = appointments.map(appointment => {
-    const id = 'charlie-' + createHash('sha256')
+    const id = 'charlie-quest-' + createHash('sha256')
       .update(appointment.key).update('\0').update(appointment.dueDate)
       .digest('hex').slice(0, 24)
     const [, month, day] = appointment.dueDate.split('-')
@@ -187,14 +187,13 @@ export async function addCharlieRecommendations(db: Client, appointments: Charli
       source: 'charlie-monthly-skill',
       recommendationKey: appointment.key,
       dueDate: appointment.dueDate,
-      snoozeUntil: appointment.dueDate,
-      forceColor: 'o',
-      customText: `À faire le ${day}/${month}/${appointment.dueDate.slice(0, 4)}`,
+      visibility: 'household',
     }
-    const row = [id, 'Charlie', '🩺', '[IA] ' + appointment.title, '', '', 'jours', JSON.stringify(metadata)]
+    const title = `[Charlie] ${appointment.title} (dès le ${day}/${month}/${appointment.dueDate.slice(0, 4)})`
+    const row = [id, '🩺', title, '', '', JSON.stringify(metadata)]
     return {
       sql: `INSERT INTO records (collection, id, data, revision)
-        VALUES ('routines', ?, ?, 1) ON CONFLICT(collection, id) DO NOTHING`,
+        VALUES ('projects', ?, ?, 1) ON CONFLICT(collection, id) DO NOTHING`,
       args: [id, JSON.stringify(row)],
     }
   })

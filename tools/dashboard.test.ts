@@ -217,7 +217,7 @@ test('sessions, household state, repeated requests, and stale offline edits', as
   }
 })
 
-test('Charlie monthly recommendations are authenticated, dated, and idempotent', async () => {
+test('Charlie monthly recommendations create authenticated, dated, shared quests idempotently', async () => {
   const db = createClient({ url: 'file::memory:' })
   try {
     await migrate(db)
@@ -251,21 +251,18 @@ test('Charlie monthly recommendations are authenticated, dated, and idempotent',
     const second = await call('Bearer ' + env.CHARLIE_SKILL_SECRET)
     assert.deepEqual(await second.json(), { ok: true, created: 0, existing: 1 })
 
-    const { rows } = await db.execute("SELECT id, data, revision FROM records WHERE collection = 'routines'")
+    const { rows } = await db.execute("SELECT id, data, revision FROM records WHERE collection = 'projects'")
     assert.equal(rows.length, 1)
-    const routine = JSON.parse(String(rows[0].data))
-    assert.equal(routine[1], 'Charlie')
-    assert.equal(routine[3], '[IA] Prendre rendez-vous pour le rappel de vaccin')
-    assert.equal(routine[4], '')
-    assert.equal(routine[5], '')
-    assert.equal(routine[6], 'jours')
-    assert.deepEqual(JSON.parse(routine[7]), {
+    const quest = JSON.parse(String(rows[0].data))
+    assert.equal(quest[1], '🩺')
+    assert.equal(quest[2], '[Charlie] Prendre rendez-vous pour le rappel de vaccin (dès le 15/04/2027)')
+    assert.equal(quest[3], '')
+    assert.equal(quest[4], '')
+    assert.deepEqual(JSON.parse(quest[5]), {
       source: 'charlie-monthly-skill',
       recommendationKey: 'vaccin-rappel-2027',
       dueDate: '2027-04-15',
-      snoozeUntil: '2027-04-15',
-      forceColor: 'o',
-      customText: 'À faire le 15/04/2027',
+      visibility: 'household',
     })
     assert.equal(rows[0].revision, 1)
   } finally {
