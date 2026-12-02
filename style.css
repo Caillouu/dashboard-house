@@ -384,7 +384,7 @@ html.q-open,html.q-open body{overflow:hidden!important}
 .tabbar button.on{background:var(--lav-soft);color:var(--lav)}
 body:has(#sheet:not([hidden])) .tabbar,html.q-open .tabbar{display:none}
 /* Vues Maison et Courses : seulement leurs cartes, en colonnes, page qui défile */
-body[data-tab="maison"] .grid>.card:not(.s-kimchi):not(.s-plantes):not(.s-maison):not(.s-todoall),
+body[data-tab="maison"] .grid>.card:not(.s-kimchi):not(.s-charlie):not(.s-plantes):not(.s-maison):not(.s-todoall),
 body[data-tab="courses"] .grid>.card:not(.s-courses):not(.s-wish),
 body[data-tab="voyage"] .grid>.card:not(.s-voyage){display:none}
 :is(body[data-tab="maison"],body[data-tab="courses"],body[data-tab="voyage"]) .head{display:none}
