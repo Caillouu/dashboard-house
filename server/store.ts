@@ -196,12 +196,10 @@ export async function addCharlieRecommendations(db: Client, appointments: Charli
       status: 'todo',
       prio: 'med',
       cat: appointment.category,
-      qfrom: appointment.dueDate,
-      quntil: appointment.dueDate,
       notes: appointment.notes,
       main: false,
     }
-    const title = `[Charlie] ${appointment.title}`
+    const title = appointment.title
     if (current) {
       let oldRow: unknown[]
       let oldMetadata: Record<string, unknown>
@@ -215,7 +213,7 @@ export async function addCharlieRecommendations(db: Client, appointments: Charli
         return { isNew: false, statement: { sql: 'SELECT 1 WHERE 0' } }
       }
       const oldTitle = String(oldRow[2] || '')
-      const canRefreshTitle = oldTitle === title || /^\[Charlie\].* \(à faire le \d{2}\/\d{2}\/\d{4}\)$/.test(oldTitle)
+      const canRefreshTitle = oldTitle === title || oldTitle === `[Charlie] ${title}` || /^\[Charlie\].* \(à faire le \d{2}\/\d{2}\/\d{4}\)$/.test(oldTitle)
       const mergedMetadata = {
         ...oldMetadata,
         source: 'charlie-monthly-skill',
@@ -225,9 +223,9 @@ export async function addCharlieRecommendations(db: Client, appointments: Charli
         createdAt: oldMetadata.createdAt ?? metadata.createdAt,
         status: oldMetadata.status ?? 'todo',
         prio: oldMetadata.prio ?? 'med',
-        cat: oldMetadata.cat ?? appointment.category,
-        qfrom: oldMetadata.qfrom ?? appointment.dueDate,
-        quntil: oldMetadata.quntil ?? appointment.dueDate,
+        cat: 'charlie',
+        qfrom: oldMetadata.qfrom === oldMetadata.dueDate ? null : oldMetadata.qfrom,
+        quntil: oldMetadata.quntil === oldMetadata.dueDate ? null : oldMetadata.quntil,
         notes: oldMetadata.notes || appointment.notes,
         main: oldMetadata.main ?? false,
       }
