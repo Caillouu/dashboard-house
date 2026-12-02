@@ -255,7 +255,7 @@ test('Charlie monthly recommendations create authenticated, dated, shared quests
     assert.equal(rows.length, 1)
     const quest = JSON.parse(String(rows[0].data))
     assert.equal(quest[1], '🩺')
-    assert.equal(quest[2], '[Charlie] Prendre rendez-vous pour le rappel de vaccin (dès le 15/04/2027)')
+    assert.equal(quest[2], '[Charlie] Prendre rendez-vous pour le rappel de vaccin (à faire le 15/04/2027)')
     assert.equal(quest[3], '')
     assert.equal(quest[4], '')
     assert.deepEqual(JSON.parse(quest[5]), {

@@ -189,7 +189,7 @@ export async function addCharlieRecommendations(db: Client, appointments: Charli
       dueDate: appointment.dueDate,
       visibility: 'household',
     }
-    const title = `[Charlie] ${appointment.title} (dès le ${day}/${month}/${appointment.dueDate.slice(0, 4)})`
+    const title = `[Charlie] ${appointment.title} (à faire le ${day}/${month}/${appointment.dueDate.slice(0, 4)})`
     const row = [id, '🩺', title, '', '', JSON.stringify(metadata)]
     return {
       sql: `INSERT INTO records (collection, id, data, revision)
