@@ -217,7 +217,7 @@ test('sessions, household state, repeated requests, and stale offline edits', as
   }
 })
 
-test('Charlie monthly recommendations create authenticated, dated, shared quests idempotently', async () => {
+test('Charlie monthly recommendations create shared categorized quests without a visible date', async () => {
   const db = createClient({ url: 'file::memory:' })
   try {
     await migrate(db)
@@ -230,7 +230,7 @@ test('Charlie monthly recommendations create authenticated, dated, shared quests
         key: 'vaccin-rappel-2027',
         title: 'Prendre rendez-vous pour le rappel de vaccin',
         dueDate: '2027-04-15',
-        category: 'date',
+        category: 'charlie',
         notes: 'Calendrier vaccinal 2026: https://sante.gouv.fr/calendrier',
         miniQuests: ['Vérifier le carnet de santé'],
       }],
@@ -251,6 +251,19 @@ test('Charlie monthly recommendations create authenticated, dated, shared quests
     assert.equal(first.status, 200)
     assert.deepEqual(await first.json(), { ok: true, created: 1, existing: 0 })
 
+    const inserted = await db.execute("SELECT id, data FROM records WHERE collection = 'projects'")
+    const legacyRow = JSON.parse(String(inserted.rows[0].data))
+    const legacyMetadata = JSON.parse(legacyRow[5])
+    legacyRow[2] = `[Charlie] ${legacyRow[2]} (à faire le 15/04/2027)`
+    legacyMetadata.cat = 'date'
+    legacyMetadata.qfrom = '2027-04-15'
+    legacyMetadata.quntil = '2027-04-15'
+    legacyRow[5] = JSON.stringify(legacyMetadata)
+    await db.execute({
+      sql: "UPDATE records SET data = ?, revision = 2 WHERE collection = 'projects' AND id = ?",
+      args: [JSON.stringify(legacyRow), String(inserted.rows[0].id)],
+    })
+
     const second = await call('Bearer ' + env.CHARLIE_SKILL_SECRET)
     assert.deepEqual(await second.json(), { ok: true, created: 0, existing: 1 })
 
@@ -258,7 +271,7 @@ test('Charlie monthly recommendations create authenticated, dated, shared quests
     assert.equal(rows.length, 1)
     const quest = JSON.parse(String(rows[0].data))
     assert.equal(quest[1], '🩺')
-    assert.equal(quest[2], '[Charlie] Prendre rendez-vous pour le rappel de vaccin')
+    assert.equal(quest[2], 'Prendre rendez-vous pour le rappel de vaccin')
     assert.equal(quest[3], '')
     assert.equal(quest[4], 'Vérifier le carnet de santé')
     const metadata = JSON.parse(quest[5])
@@ -269,12 +282,12 @@ test('Charlie monthly recommendations create authenticated, dated, shared quests
     assert.equal(typeof metadata.createdAt, 'number')
     assert.equal(metadata.status, 'todo')
     assert.equal(metadata.prio, 'med')
-    assert.equal(metadata.cat, 'date')
-    assert.equal(metadata.qfrom, '2027-04-15')
-    assert.equal(metadata.quntil, '2027-04-15')
+    assert.equal(metadata.cat, 'charlie')
+    assert.equal(metadata.qfrom, null)
+    assert.equal(metadata.quntil, null)
     assert.equal(metadata.notes, 'Calendrier vaccinal 2026: https://sante.gouv.fr/calendrier')
     assert.equal(metadata.main, false)
-    assert.equal(rows[0].revision, 1)
+    assert.equal(rows[0].revision, 3)
   } finally {
     db.close()
   }
