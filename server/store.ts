@@ -178,11 +178,15 @@ export async function applyMutation(db: Client, op: Mutation, member: Member) {
 type CharlieRecommendations = Extract<DashboardRequest, { a: 'charlieRecommendations' }>
 
 export async function addCharlieRecommendations(db: Client, appointments: CharlieRecommendations['appointments']) {
-  const statements = appointments.map(appointment => {
+  const statements = await Promise.all(appointments.map(async appointment => {
     const id = 'charlie-quest-' + createHash('sha256')
       .update(appointment.key).update('\0').update(appointment.dueDate)
       .digest('hex').slice(0, 24)
-    const [, month, day] = appointment.dueDate.split('-')
+    const existing = await db.execute({
+      sql: "SELECT data, revision FROM records WHERE collection = 'projects' AND id = ?",
+      args: [id],
+    })
+    const current = existing.rows[0]
     const metadata = {
       source: 'charlie-monthly-skill',
       recommendationKey: appointment.key,
@@ -198,15 +202,61 @@ export async function addCharlieRecommendations(db: Client, appointments: Charli
       main: false,
     }
     const title = `[Charlie] ${appointment.title}`
+    if (current) {
+      let oldRow: unknown[]
+      let oldMetadata: Record<string, unknown>
+      try {
+        oldRow = JSON.parse(String(current.data))
+        oldMetadata = JSON.parse(String(oldRow[5] || '{}'))
+      } catch {
+        return { isNew: false, statement: { sql: 'SELECT 1 WHERE 0' } }
+      }
+      if (!Array.isArray(oldRow) || oldMetadata.source !== 'charlie-monthly-skill') {
+        return { isNew: false, statement: { sql: 'SELECT 1 WHERE 0' } }
+      }
+      const oldTitle = String(oldRow[2] || '')
+      const canRefreshTitle = oldTitle === title || /^\[Charlie\].* \(à faire le \d{2}\/\d{2}\/\d{4}\)$/.test(oldTitle)
+      const mergedMetadata = {
+        ...oldMetadata,
+        source: 'charlie-monthly-skill',
+        recommendationKey: appointment.key,
+        dueDate: appointment.dueDate,
+        visibility: oldMetadata.visibility ?? 'household',
+        createdAt: oldMetadata.createdAt ?? metadata.createdAt,
+        status: oldMetadata.status ?? 'todo',
+        prio: oldMetadata.prio ?? 'med',
+        cat: oldMetadata.cat ?? appointment.category,
+        qfrom: oldMetadata.qfrom ?? appointment.dueDate,
+        quntil: oldMetadata.quntil ?? appointment.dueDate,
+        notes: oldMetadata.notes || appointment.notes,
+        main: oldMetadata.main ?? false,
+      }
+      const row = [...oldRow]
+      if (canRefreshTitle) row[2] = title
+      if (!row[4]) row[4] = appointment.miniQuests.join('\n')
+      row[5] = JSON.stringify(mergedMetadata)
+      return {
+        isNew: false,
+        statement: {
+          sql: `UPDATE records SET data = ?, revision = revision + 1
+            WHERE collection = 'projects' AND id = ? AND revision = ?
+              AND json_extract(json_extract(data, '$[5]'), '$.source') = 'charlie-monthly-skill'`,
+          args: [JSON.stringify(row), id, Number(current.revision)],
+        },
+      }
+    }
     const row = [id, '🩺', title, '', appointment.miniQuests.join('\n'), JSON.stringify(metadata)]
     return {
-      sql: `INSERT INTO records (collection, id, data, revision)
-        VALUES ('projects', ?, ?, 1) ON CONFLICT(collection, id) DO NOTHING`,
-      args: [id, JSON.stringify(row)],
+      isNew: true,
+      statement: {
+        sql: `INSERT INTO records (collection, id, data, revision)
+          VALUES ('projects', ?, ?, 1) ON CONFLICT(collection, id) DO NOTHING`,
+        args: [id, JSON.stringify(row)],
+      },
     }
-  })
-  const results = await db.batch(statements, 'write')
-  const created = results.reduce((total, result) => total + result.rowsAffected, 0)
+  }))
+  const results = await db.batch(statements.map(item => item.statement), 'write')
+  const created = results.reduce((total, result, index) => total + (statements[index].isNew ? result.rowsAffected : 0), 0)
   return { created, existing: appointments.length - created }
 }
 
