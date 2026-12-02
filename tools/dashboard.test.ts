@@ -230,6 +230,9 @@ test('Charlie monthly recommendations create authenticated, dated, shared quests
         key: 'vaccin-rappel-2027',
         title: 'Prendre rendez-vous pour le rappel de vaccin',
         dueDate: '2027-04-15',
+        category: 'date',
+        notes: 'Calendrier vaccinal 2026: https://sante.gouv.fr/calendrier',
+        miniQuests: ['Vérifier le carnet de santé'],
       }],
     }
     const call = (authorization?: string) => dashboard(new Request('https://house.test/api/dashboard', {
@@ -255,15 +258,22 @@ test('Charlie monthly recommendations create authenticated, dated, shared quests
     assert.equal(rows.length, 1)
     const quest = JSON.parse(String(rows[0].data))
     assert.equal(quest[1], '🩺')
-    assert.equal(quest[2], '[Charlie] Prendre rendez-vous pour le rappel de vaccin (à faire le 15/04/2027)')
+    assert.equal(quest[2], '[Charlie] Prendre rendez-vous pour le rappel de vaccin')
     assert.equal(quest[3], '')
-    assert.equal(quest[4], '')
-    assert.deepEqual(JSON.parse(quest[5]), {
-      source: 'charlie-monthly-skill',
-      recommendationKey: 'vaccin-rappel-2027',
-      dueDate: '2027-04-15',
-      visibility: 'household',
-    })
+    assert.equal(quest[4], 'Vérifier le carnet de santé')
+    const metadata = JSON.parse(quest[5])
+    assert.equal(metadata.source, 'charlie-monthly-skill')
+    assert.equal(metadata.recommendationKey, 'vaccin-rappel-2027')
+    assert.equal(metadata.dueDate, '2027-04-15')
+    assert.equal(metadata.visibility, 'household')
+    assert.equal(typeof metadata.createdAt, 'number')
+    assert.equal(metadata.status, 'todo')
+    assert.equal(metadata.prio, 'med')
+    assert.equal(metadata.cat, 'date')
+    assert.equal(metadata.qfrom, '2027-04-15')
+    assert.equal(metadata.quntil, '2027-04-15')
+    assert.equal(metadata.notes, 'Calendrier vaccinal 2026: https://sante.gouv.fr/calendrier')
+    assert.equal(metadata.main, false)
     assert.equal(rows[0].revision, 1)
   } finally {
     db.close()

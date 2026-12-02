@@ -26,6 +26,9 @@ const charlieRecommendations = z.object({
     key: z.string().trim().min(1).max(100).regex(/^[A-Za-z0-9._:-]+$/),
     title: z.string().trim().min(1).max(100),
     dueDate: z.iso.date(),
+    category: z.enum(['date', 'afaire']).default('afaire'),
+    notes: z.string().trim().max(2000).default(''),
+    miniQuests: z.array(z.string().trim().min(1).max(120)).max(20).default([]),
   })).min(1).max(50),
 })
 const rentReceiptStatus = z.object({

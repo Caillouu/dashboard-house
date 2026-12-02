@@ -188,9 +188,17 @@ export async function addCharlieRecommendations(db: Client, appointments: Charli
       recommendationKey: appointment.key,
       dueDate: appointment.dueDate,
       visibility: 'household',
+      createdAt: Date.now(),
+      status: 'todo',
+      prio: 'med',
+      cat: appointment.category,
+      qfrom: appointment.dueDate,
+      quntil: appointment.dueDate,
+      notes: appointment.notes,
+      main: false,
     }
-    const title = `[Charlie] ${appointment.title} (à faire le ${day}/${month}/${appointment.dueDate.slice(0, 4)})`
-    const row = [id, '🩺', title, '', '', JSON.stringify(metadata)]
+    const title = `[Charlie] ${appointment.title}`
+    const row = [id, '🩺', title, '', appointment.miniQuests.join('\n'), JSON.stringify(metadata)]
     return {
       sql: `INSERT INTO records (collection, id, data, revision)
         VALUES ('projects', ?, ?, 1) ON CONFLICT(collection, id) DO NOTHING`,
