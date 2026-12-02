@@ -65,9 +65,9 @@ Le planning Vercel appelle `/api/notifications` chaque jour à 9 h, heure de Par
 
 Chaque personne doit activer la cloche sur au moins un de ses appareils pour recevoir les notifications qui lui sont destinées.
 
-## Skill mensuel Charlie
+## Recommandations du skill newsletter Charlie
 
-Le skill mensuel appelle le même point d’entrée que l’application, `POST /api/dashboard`, sans cookie utilisateur. Il s’authentifie avec `Authorization: Bearer <CHARLIE_SKILL_SECRET>` et envoie un corps JSON de cette forme :
+Le skill newsletter appelle le même point d’entrée que l’application, `POST /api/dashboard`, sans cookie utilisateur. Il s’authentifie avec `Authorization: Bearer <CHARLIE_SKILL_SECRET>` et envoie un corps JSON de cette forme pour une action ponctuelle, par exemple un rendez-vous médical :
 
 ```json
 {
@@ -75,18 +75,18 @@ Le skill mensuel appelle le même point d’entrée que l’application, `POST /
   "appointments": [
     {
       "key": "vaccin-rappel-2027",
-      "title": "Prendre rendez-vous pour le rappel de vaccin",
-      "dueDate": "2027-04-15"
+      "title": "Vérifier le carnet et prendre rendez-vous pour la 2e dose ROR",
+      "dueDate": "2027-01-03"
     }
   ]
 }
 ```
 
 - `key` est l’identifiant stable de la recommandation dans le skill (1 à 100 caractères parmi lettres, chiffres, `.`, `_`, `:`, `-`).
-- `title` décrit clairement le rendez-vous ; l’API ajoute elle-même le préfixe obligatoire `[IA] `.
-- `dueDate` est la date d’apparition dans la routine Charlie, au format `YYYY-MM-DD`, même plusieurs mois à l’avance.
+- `title` décrit clairement la prochaine action.
+- `dueDate` est la première date à laquelle l’action peut être effectuée, au format `YYYY-MM-DD`, même plusieurs mois à l’avance.
 - Un lot contient de 1 à 50 rendez-vous. La réponse indique `created` et `existing`.
-- L’identifiant stocké dépend de `key` et `dueDate`. Rejouer le même lot est donc sans effet et ne crée pas de doublon. Pour déplacer une recommandation, le skill envoie la nouvelle échéance ; l’ancienne entrée reste volontairement inchangée afin de ne pas écraser une action utilisateur.
+- Chaque recommandation devient une quête partagée dans l’onglet **Quêtes**, avec l’échéance dans son titre et ses métadonnées. L’identifiant stocké dépend de `key` et `dueDate`. Rejouer le même lot est donc sans effet et ne crée pas de doublon. Pour déplacer une recommandation, le skill envoie la nouvelle échéance ; l’ancienne quête reste volontairement inchangée afin de ne pas écraser une action utilisateur.
 
 Exemple d’appel :
 
@@ -94,7 +94,7 @@ Exemple d’appel :
 curl https://dashboard.example/api/dashboard \
   -H 'Content-Type: application/json' \
   -H "Authorization: Bearer $CHARLIE_SKILL_SECRET" \
-  --data '{"a":"charlieRecommendations","appointments":[{"key":"vaccin-rappel-2027","title":"Prendre rendez-vous pour le rappel de vaccin","dueDate":"2027-04-15"}]}'
+  --data '{"a":"charlieRecommendations","appointments":[{"key":"ror-dose-2-2027","title":"Vérifier le carnet et prendre rendez-vous pour la 2e dose ROR","dueDate":"2027-01-03"}]}'
 ```
 
 Le skill doit conserver ce secret côté serveur et ne jamais l’inclure dans un lien, un mail ou du code client. Après ajout ou modification de la variable dans Vercel, il faut redéployer pour qu’elle soit disponible à la fonction.
