@@ -1,5 +1,8 @@
 # Maison — dashboard du foyer
 
+> **Production : Vercel**, projet `dashboard-house` de l'équipe Pierre Team, déployé depuis la branche **`develop`** (React, TypeScript, Vite, API TypeScript sur Vercel, données Turso). La documentation à jour est le README de `develop`.
+> Il n'y a **pas d'hébergement GitHub Pages**. La suite de ce document décrit l'ancienne version (page statique + Google Apps Script), conservée sur `main` pour référence.
+
 Petite app web pour gérer la maison à deux : quêtes et projets, routines (chien, plantes, ménage), agenda, météo, liste de courses et wishlist. Elle s'installe comme une app sur téléphone et ordinateur (PWA). Toutes les données vivent dans un Google Sheet.
 
 Ce document est fait pour qu'**un développeur ou une IA puisse reprendre le projet sans contexte**. Il ne contient aucune information sensible : les identifiants et le code d'accès sont rangés dans les réglages du script Google, jamais dans ce dépôt.
@@ -28,7 +31,7 @@ Ce document est fait pour qu'**un développeur ou une IA puisse reprendre le pro
 | Élément | Choix |
 |---|---|
 | Interface | HTML + CSS + JavaScript « vanilla », sans framework ni étape de build |
-| Hébergement | GitHub Pages, servi depuis la branche `main`, à la racine |
+| Hébergement | Vercel, depuis la branche `develop` (l'ancienne version de `main` était prévue pour GitHub Pages, non utilisé) |
 | Données | Un Google Sheet appartenant à un **compte Google dédié à la maison** |
 | Serveur | Un Google Apps Script attaché au Sheet, déployé en « Application Web » |
 | Accès | Un code d'accès partagé, demandé une fois par appareil |
