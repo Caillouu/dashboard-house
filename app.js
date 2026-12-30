@@ -505,7 +505,7 @@ import { isDisplayableRecord } from './src/records.ts'
   /* Les quêtes principales (3 au maximum) ; une période facultative limite leur présence sur l'accueil */
   function qStarted(o){return !o.qfrom||iso(new Date())>=o.qfrom}
   function qExpired(o){return !!(o.quntil&&iso(new Date())>o.quntil)}
-  function qPeriod(o){if(o.qfrom&&!qStarted(o))return '⏳ à partir du '+fmtDay(o.qfrom);if(o.quntil&&!qExpired(o))return '📅 jusqu\'au '+fmtDay(o.quntil);return ''}
+  function qPeriod(o){if(o.qfrom&&!qStarted(o))return '⏳ à partir du '+fmtDay(o.qfrom);if(o.quntil&&!qExpired(o))return '📅 jusqu\'au '+fmtDay(o.quntil);if(o.source==='claude-connector'&&o.dueDate&&o.status!=='done')return '📅 avant le '+fmtDay(o.dueDate,{day:'numeric',month:'short',year:'numeric'});return ''}
   function qPaused(o){return !!o.paused}
   /* mise de côté : en pause, ou dont la date de début n'est pas encore arrivée */
   function qIdle(o){return qPaused(o)||!qStarted(o)}

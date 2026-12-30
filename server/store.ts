@@ -11,7 +11,7 @@ export function connectDatabase(env: NodeJS.ProcessEnv): Client {
   return createClient({ url, authToken: env.TURSO_AUTH_TOKEN })
 }
 
-function projectMetadata(value: unknown) {
+export function projectMetadata(value: unknown) {
   if (!Array.isArray(value) || value.length !== 6) return null
   try {
     const metadata = JSON.parse(String(value[5] || '{}'))
@@ -19,7 +19,7 @@ function projectMetadata(value: unknown) {
   } catch { return {} }
 }
 
-function projectDone(value: unknown, metadata: Record<string, unknown>) {
+export function projectDone(value: unknown, metadata: Record<string, unknown>) {
   if (!Array.isArray(value)) return false
   if (metadata.status === 'done') return true
   const steps = String(value[4] || '').split('\n').map(step => step.trim()).filter(Boolean)

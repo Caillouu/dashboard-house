@@ -99,6 +99,21 @@ curl https://dashboard.example/api/dashboard \
 
 Le skill doit conserver ce secret côté serveur et ne jamais l’inclure dans un lien, un mail ou du code client. Après ajout ou modification de la variable dans Vercel, il faut redéployer pour qu’elle soit disponible à la fonction.
 
+## Connecteur Claude (MCP)
+
+`/api/mcp` est un serveur MCP distant (Streamable HTTP) protégé par OAuth. Il expose deux outils :
+
+- `find_quest` cherche une quête par sa référence externe, y compris validée ou supprimée ;
+- `create_quest` crée une quête partagée : titre, description, date limite, lien source et référence externe.
+
+Aucun outil ne valide, ne modifie ni ne supprime une quête. La référence est la clé primaire de `quest_references`. Un second appel avec la même référence renvoie la quête existante sans la modifier. La ligne reste en place quand la quête est validée ou supprimée. Les quêtes créées par `charlieRecommendations` sont reconnues par leur `key`.
+
+**Brancher Claude** : dans les connecteurs de claude.ai, ajoute un connecteur personnalisé avec l’adresse `https://<domaine de production>/api/mcp`, sans identifiant client. La page d’autorisation demande le code personnel du premier membre (`MEMBER_1_CODE`), seul autorisé.
+
+**Accès** : seules les adresses de retour de Claude (`claude.ai` et `claude.com`) sont acceptées. Les jetons sont stockés sous forme d’empreintes et liés à l’adresse du serveur. Le jeton d’accès dure une heure. Le jeton de renouvellement est remplacé à chaque usage et expire après 180 jours sans utilisation. Retirer le connecteur dans Claude n’efface pas ces jetons côté serveur : pour tout révoquer, change `MEMBER_1_CODE` ou `SESSION_SECRET`, puis redéploie. Aucune nouvelle variable d’environnement n’est nécessaire.
+
+Les deux tables sont créées au premier appel. La migration `004-mcp-connector.sql` garantit le même schéma. Les aperçus Vercel qui utilisent la même base Turso que la production écrivent dans les données réelles.
+
 ## Skill mensuel de quittance de loyer
 
 Le skill de quittance utilise le même secret serveur et le même point d’entrée. Avant de générer le PDF, il envoie `{"a":"rentReceiptStatus","month":"YYYY-MM","status":"not-generated"}`. Le dashboard crée ou rafraîchit alors l’unique routine **Justine** « Quittance de loyer (non généré) », à échéance du premier jour du mois.
