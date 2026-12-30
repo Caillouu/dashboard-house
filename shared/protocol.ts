@@ -36,6 +36,16 @@ const rentReceiptStatus = z.object({
   month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/),
   status: z.enum(['not-generated', 'generated']),
 })
+export const questReference = z.string().regex(/^[a-z0-9._:-]{1,100}$/)
+  .describe('Référence externe stable, en minuscules : lettres sans accent, chiffres et . _ : - (par exemple charlie:vaccin:ror-dose-2)')
+export const newQuest = z.object({
+  title: z.string().trim().min(1).max(100).describe('Titre affiché dans l’app, 100 caractères au plus'),
+  description: z.string().trim().max(1400).optional().describe('Texte des notes de la quête'),
+  dueDate: z.iso.date().optional().describe('Date limite, au format AAAA-MM-JJ'),
+  sourceUrl: z.url({ protocol: /^https$/ }).max(500).optional().describe('Lien https de la source, affiché comme bouton dans la quête'),
+  reference: questReference,
+})
+export type NewQuest = z.infer<typeof newQuest>
 const pushSubscription = z.object({
   endpoint: z.url().max(2048),
   expirationTime: z.number().nullable().optional(),

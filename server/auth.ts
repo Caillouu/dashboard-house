@@ -24,6 +24,13 @@ function signature(body: string, code: string, env: NodeJS.ProcessEnv) {
   return createHmac('sha256', secret).update(code).update('\0').update(body).digest('base64url')
 }
 
+/** Keyed hash that stops matching when the member's code or SESSION_SECRET changes. */
+export function memberSignature(member: Member, value: string, env: NodeJS.ProcessEnv) {
+  const code = memberCode(member, env)
+  if (!code) throw new Error('Two distinct random member codes are required')
+  return signature(value, code, env)
+}
+
 function sessionCookie(value: string, req: Request, env: NodeJS.ProcessEnv, maxAge: number) {
   const secure = env.VERCEL || new URL(req.url).protocol === 'https:'
   return cookie + '=' + value + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + maxAge + (secure ? '; Secure' : '')
